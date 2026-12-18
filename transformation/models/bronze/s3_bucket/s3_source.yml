@@ -1,0 +1,91 @@
+version: 2
+
+sources:
+  - name: s3
+    description: "Event and telemetry datasets ingested from the S3 source bucket, covering in-app user/order events and courier GPS pings."
+    database: cdebite_prod
+    schema: raw
+    freshness:
+      warn_after: { count: 24, period: hour }
+    loaded_at_field: _extracted_at
+
+    tables:
+      - name: app_events
+        description: "Client/application behavioral and funnel events across sessions, users, orders, and restaurants."
+        config:
+          enabled: true
+          event_time: event_timestamp
+        columns:
+          - name: event_id
+            description: "Unique identifier (primary key) for each recorded application event."
+          - name: session_id
+            description: "Identifier grouping events within a single user app session."
+          - name: user_id
+            description: "Identifier of the user associated with the event, if authenticated/known."
+          - name: order_id
+            description: "Identifier of the order associated with the event, if applicable."
+          - name: restaurant_id
+            description: "Identifier of the restaurant viewed or interacted with, if applicable."
+          - name: event_name
+            description: "Name/type of the event (e.g., app_open, restaurant_viewed, add_to_cart, checkout_started)."
+          - name: event_timestamp
+            description: "Timestamp when the event occurred on the client/source system."
+          - name: ingested_at
+            description: "Timestamp when the event was ingested into the source S3 pipeline."
+          - name: promo_code
+            description: "Promotional code associated with the event or session, if any."
+          - name: device_platform
+            description: "Client operating system or platform (e.g., iOS, Android, web)."
+          - name: app_version
+            description: "Version string of the application generating the event."
+          - name: city
+            description: "City context associated with the event."
+          - name: event_properties
+            description: "Nested/structured properties dictionary containing event-specific attributes."
+          - name: partition_date
+            description: "Date derived from source S3 Hive partitioning (year/month/day)."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
+
+      - name: driver_gps_pings
+        description: "Real-time or batched GPS location telemetry pings emitted by active couriers."
+        config:
+          enabled: true
+          event_time: ping_timestamp
+        columns:
+          - name: ping_id
+            description: "Unique identifier (primary key) for each GPS location ping."
+          - name: courier_id
+            description: "Foreign key referencing the courier emitting the GPS ping."
+          - name: order_id
+            description: "Identifier of the active order being delivered during the ping, if any."
+          - name: ping_timestamp
+            description: "Timestamp when the GPS reading was captured on the courier's device."
+          - name: received_at
+            description: "Timestamp when the telemetry backend received the ping."
+          - name: latitude
+            description: "Latitude coordinate of the courier at ping time."
+          - name: longitude
+            description: "Longitude coordinate of the courier at ping time."
+          - name: speed_kmh
+            description: "Reported movement speed of the courier in kilometers per hour."
+          - name: heading_deg
+            description: "Compass heading/direction of travel in degrees (0-360)."
+          - name: accuracy_m
+            description: "Horizontal GPS location accuracy radius in meters."
+          - name: courier_status
+            description: "Courier availability or delivery status at the time of the ping."
+          - name: battery_pct
+            description: "Device battery percentage at the time of the ping."
+          - name: partition_date
+            description: "Date derived from source S3 Hive partitioning (year/month/day)."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."

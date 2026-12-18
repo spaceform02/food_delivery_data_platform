@@ -1,0 +1,24 @@
+# Secrets & Credentials
+.env
+.env.*
+secrets/
+*.json
+*.pem
+*.key
+*credentials*
+*service_account*
+
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Terraform, dbt & Airflow
+.terraform/
+*.tfstate
+*.tfstate.*
+transformation/target/
+dbt_packages/
+airflow/logs/
+logs/

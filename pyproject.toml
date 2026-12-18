@@ -1,0 +1,18 @@
+[project]
+name = "food-delivery-platform"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "boto3>=1.44.21",
+    "databricks-cli>=0.18.0",
+    "databricks-sdk>=0.157.0",
+    "databricks-sql-connector>=4.9.0",
+    "dbt-databricks>=1.13.1",
+    "elementary-data[databricks]>=0.26.2",
+    "google-auth>=2.63.3",
+    "gspread>=6.2.1",
+    "pandas>=3.1.2",
+    "psycopg2-binary>=2.9.13",
+    "pyarrow>=26.0.1",
+    "python-dotenv>=1.2.4",
+]

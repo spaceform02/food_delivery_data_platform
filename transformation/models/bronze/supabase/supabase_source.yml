@@ -1,0 +1,211 @@
+version: 2
+
+sources:
+  - name: supabase
+    description: "Transactional PostgreSQL tables from Supabase representing core food delivery marketplace entities, orders, items, and payments."
+    database: cdebite_prod
+    schema: raw
+    freshness:
+      warn_after: { count: 24, period: hour }
+    loaded_at_field: _extracted_at
+
+    tables:
+      - name: orders
+        description: "Customer food delivery orders including pricing breakdown, assigned actors, status, and lifecycle timestamps."
+        config:
+          enabled: true
+          event_time: placed_at
+        columns:
+          - name: order_id
+            description: "Unique identifier (primary key) for each customer order."
+          - name: user_id
+            description: "Foreign key referencing the customer who placed the order."
+          - name: restaurant_id
+            description: "Foreign key referencing the restaurant fulfilling the order."
+          - name: delivery_latitude
+            description: "Latitude coordinate of the delivery drop-off location."
+          - name: delivery_longitude
+            description: "Longitude coordinate of the delivery drop-off location."
+          - name: courier_id
+            description: "Foreign key referencing the courier assigned to deliver the order (nullable if unassigned or cancelled)."
+          - name: promo_code
+            description: "Promotional code applied to the order, if any."
+          - name: order_status
+            description: "Current lifecycle state of the order (e.g., placed, preparing, picked_up, delivered, cancelled)."
+          - name: subtotal_amount
+            description: "Order item subtotal before delivery fees and discounts."
+          - name: delivery_fee
+            description: "Delivery charge assessed on the order."
+          - name: discount_amount
+            description: "Monetary discount deducted via promotions or credits."
+          - name: total_amount
+            description: "Final total order amount charged to the customer."
+          - name: placed_at
+            description: "Timestamp when the customer submitted/placed the order."
+          - name: preparing_at
+            description: "Timestamp when the restaurant began preparing the order."
+          - name: picked_up_at
+            description: "Timestamp when the courier picked up the order from the restaurant."
+          - name: delivered_at
+            description: "Timestamp when the order was delivered to the customer."
+          - name: cancelled_at
+            description: "Timestamp when the order was cancelled, if applicable."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
+
+      - name: users
+        description: "Registered platform customers, their location, account status, and registration/update timestamps."
+        config:
+          enabled: true
+          event_time: signup_at
+        columns:
+          - name: user_id
+            description: "Unique identifier (primary key) for each user."
+          - name: full_name
+            description: "Full name of the registered user."
+          - name: email
+            description: "Email address associated with the user account."
+          - name: phone_number
+            description: "Contact phone number of the user."
+          - name: city
+            description: "City associated with the user's profile or primary location."
+          - name: signup_at
+            description: "Timestamp when the user signed up for the platform."
+          - name: account_status
+            description: "Current account standing or lifecycle status (e.g., active, suspended, inactive)."
+          - name: updated_at
+            description: "Timestamp when the user record was last updated in the source database."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
+
+      - name: restaurants
+        description: "Merchant restaurants on the platform including cuisine, address, coordinates, prep time, and active status."
+        config:
+          enabled: true
+          event_time: created_at
+        columns:
+          - name: restaurant_id
+            description: "Unique identifier (primary key) for each restaurant."
+          - name: restaurant_name
+            description: "Public display name of the restaurant."
+          - name: cuisine_type
+            description: "Primary cuisine category served by the restaurant."
+          - name: city
+            description: "City where the restaurant operates."
+          - name: street_address
+            description: "Street address of the restaurant location."
+          - name: latitude
+            description: "Latitude coordinate of the restaurant."
+          - name: longitude
+            description: "Longitude coordinate of the restaurant."
+          - name: avg_prep_time_mins
+            description: "Average food preparation time in minutes."
+          - name: is_active
+            description: "Boolean or status flag indicating whether the restaurant is currently active."
+          - name: created_at
+            description: "Timestamp when the restaurant profile was created."
+          - name: updated_at
+            description: "Timestamp when the restaurant profile was last updated."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
+
+      - name: payments
+        description: "Payment transactions and attempts linked to orders, including payment method, status, amount, and gateway reference."
+        config:
+          enabled: true
+          event_time: created_at
+        columns:
+          - name: payment_id
+            description: "Unique identifier (primary key) for each payment transaction record."
+          - name: order_id
+            description: "Foreign key referencing the order being paid for."
+          - name: payment_method
+            description: "Method used for payment (e.g., card, wallet, cash, bank_transfer)."
+          - name: payment_status
+            description: "Outcome or state of the payment (e.g., authorized, captured, failed, refunded)."
+          - name: amount
+            description: "Payment transaction amount."
+          - name: currency
+            description: "Three-letter currency code (e.g., EUR, USD, GBP)."
+          - name: provider_txn_ref
+            description: "External transaction reference ID returned by the payment gateway/provider."
+          - name: attempt_number
+            description: "Sequential attempt number for paying the associated order."
+          - name: created_at
+            description: "Timestamp when the payment attempt was initiated."
+          - name: updated_at
+            description: "Timestamp when the payment status was last updated."
+          - name: event_time
+            description: "Business event timestamp for the payment transaction (anchored to created_at)."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
+
+      - name: couriers
+        config:
+          enabled: true
+          event_time: created_at
+        description: "Delivery couriers/drivers registered on the platform with contact info, city, and vehicle type."
+        columns:
+          - name: courier_id
+            description: "Unique identifier (primary key) for each courier."
+          - name: full_name
+            description: "Full name of the courier."
+          - name: phone_number
+            description: "Contact phone number of the courier."
+          - name: city
+            description: "City where the courier operates."
+          - name: vehicle_type
+            description: "Type of vehicle used for deliveries (e.g., bicycle, scooter, car, motorbike)."
+          - name: created_at
+            description: "Timestamp when the courier account was created."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
+
+      - name: order_items
+        config:
+          enabled: true
+          event_time: created_at
+        description: "Line-item details for each order, capturing item name, category, quantity, pricing, and line totals."
+        columns:
+          - name: order_item_id
+            description: "Unique identifier (primary key) for each line item within an order."
+          - name: order_id
+            description: "Foreign key referencing the parent order."
+          - name: item_name
+            description: "Name of the menu item ordered."
+          - name: item_category
+            description: "Category or section of the menu item (e.g., main, drink, dessert, side)."
+          - name: quantity
+            description: "Number of units ordered for this line item."
+          - name: unit_price
+            description: "Price per single unit of the item."
+          - name: line_total
+            description: "Total price for the line item (typically quantity multiplied by unit price)."
+          - name: created_at
+            description: "Timestamp when the order line item was created."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."

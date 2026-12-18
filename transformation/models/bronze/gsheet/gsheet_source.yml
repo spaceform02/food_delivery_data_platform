@@ -1,0 +1,123 @@
+version: 2
+
+sources:
+  - name: gsheets
+    description: "Operational, support, partner contract, and marketing datasets maintained in Google Sheets."
+    database: cdebite_prod
+    schema: raw
+    freshness:
+      warn_after: { count: 24, period: hour }
+    loaded_at_field: _extracted_at
+
+    tables:
+      - name: courier_shifts_incentives
+        description: "Scheduled or logged courier shifts along with hourly base rates and per-order peak bonuses."
+        config:
+          enabled: true
+          event_time: shift_start_ts
+        columns:
+          - name: shift_id
+            description: "Unique identifier (primary key) for each courier shift record."
+          - name: courier_id
+            description: "Foreign key referencing the courier working the shift."
+          - name: city
+            description: "City where the shift took place."
+          - name: vehicle_type
+            description: "Vehicle type used during the shift."
+          - name: shift_start_ts
+            description: "Timestamp when the courier shift started."
+          - name: shift_end_ts
+            description: "Timestamp when the courier shift ended."
+          - name: base_hourly_rate
+            description: "Base hourly pay rate applicable to the shift."
+          - name: peak_bonus_per_order
+            description: "Additional bonus payout earned per order during peak periods."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
+
+      - name: support_refunds_disputes
+        description: "Customer support tickets involving refunds, adjustments, or order disputes."
+        config:
+          enabled: true
+          event_time: created_at
+        columns:
+          - name: ticket_id
+            description: "Unique identifier (primary key) for each support refund/dispute ticket."
+          - name: order_id
+            description: "Foreign key referencing the order associated with the ticket."
+          - name: reason
+            description: "Reported reason for the refund request or dispute."
+          - name: refund_amount
+            description: "Monetary amount refunded or credited to the customer."
+          - name: status
+            description: "Resolution status of the support ticket (e.g., approved, pending, rejected, resolved)."
+          - name: created_at
+            description: "Timestamp when the support ticket was created."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
+
+      - name: restaurant_commission_contracts
+        description: "Commercial commission terms, onboarding fees, and effective date windows for partner restaurants."
+        config:
+          enabled: true
+          event_time: effective_from
+        columns:
+          - name: contract_id
+            description: "Unique identifier (primary key) for each restaurant contract."
+          - name: restaurant_id
+            description: "Foreign key referencing the contracted restaurant."
+          - name: restaurant_name
+            description: "Name of the restaurant listed on the contract."
+          - name: commission_pct
+            description: "Platform commission percentage charged on eligible orders."
+          - name: onboarding_fee
+            description: "One-time or initial onboarding fee for the restaurant."
+          - name: effective_from
+            description: "Start date from which the contract terms take effect."
+          - name: effective_to
+            description: "End date when the contract terms expire, if applicable."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
+
+      - name: marketing_campaigns_promos
+        description: "Marketing campaign definitions and promotional discount rules, eligibility thresholds, and active date ranges."
+        config:
+          enabled: true
+          event_time: start_date
+        columns:
+          - name: campaign_promo_id
+            description: "Unique identifier (primary key) for each marketing campaign promotion."
+          - name: campaign_name
+            description: "Name of the marketing campaign."
+          - name: promo_code
+            description: "Promotional code used by customers at checkout."
+          - name: discount_type
+            description: "Type of discount offered (e.g., percentage, fixed_amount, free_delivery)."
+          - name: discount_value
+            description: "Numeric discount amount or percentage value."
+          - name: min_order_subtotal
+            description: "Minimum order subtotal required for the promotion to apply."
+          - name: start_date
+            description: "Start date when the campaign/promotion becomes active."
+          - name: end_date
+            description: "End date when the campaign/promotion expires."
+          - name: target_city
+            description: "Target city for the marketing campaign."
+          - name: _extracted_at
+            description: "UTC timestamp when the ingestion pipeline extracted the record."
+          - name: ingestion_date
+            description: "Partition date (YYYY-MM-DD) representing when the batch was ingested."
+          - name: _rescued_data
+            description: "Malformed or unexpected fields rescued during file/schema parsing, if any."
