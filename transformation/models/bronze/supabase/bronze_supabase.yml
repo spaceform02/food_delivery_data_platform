@@ -1,0 +1,205 @@
+version: 2
+
+models:
+  - name: bronze_supabase__couriers
+    description: "Cleaned Bronze snapshot of Supabase couriers with trimmed strings and typed timestamps."
+    columns:
+      - name: courier_id
+        description: "Unique identifier (primary key) for each courier."
+        data_tests:
+          - unique
+          - not_null
+      - name: full_name
+        description: "Full name of the courier."
+      - name: phone_number
+        description: "Contact phone number of the courier."
+      - name: city
+        description: "City where the courier operates."
+      - name: vehicle_type
+        description: "Type of vehicle used for deliveries (e.g., bicycle, scooter, car, motorbike)."
+      - name: created_at
+        description: "Timestamp when the courier account was created."
+
+  - name: bronze_supabase__users
+    description: "Cleaned Bronze snapshot of Supabase users with trimmed strings and typed timestamps."
+    columns:
+      - name: user_id
+        description: "Unique identifier (primary key) for each registered user."
+        data_tests:
+          - unique
+          - not_null
+      - name: full_name
+        description: "Full name of the user."
+      - name: email
+        description: "Email address associated with the user account."
+      - name: phone_number
+        description: "Contact phone number of the user."
+      - name: city
+        description: "Primary city associated with the user profile."
+      - name: account_status
+        description: "Current standing or lifecycle status of the user account."
+      - name: signup_at
+        description: "Timestamp when the user registered on the platform."
+      - name: updated_at
+        description: "Timestamp when the user record was last updated."
+
+  - name: bronze_supabase__restaurants
+    description: "Cleaned Bronze snapshot of Supabase restaurants with typed coordinates, prep time, flags, and timestamps."
+    columns:
+      - name: restaurant_id
+        description: "Unique identifier (primary key) for each restaurant."
+        data_tests:
+          - unique
+          - not_null
+      - name: restaurant_name
+        description: "Public display name of the restaurant."
+      - name: cuisine_type
+        description: "Primary cuisine category served by the restaurant."
+      - name: city
+        description: "City where the restaurant is located."
+      - name: street_address
+        description: "Street address of the restaurant."
+      - name: latitude
+        description: "Latitude coordinate of the restaurant."
+      - name: longitude
+        description: "Longitude coordinate of the restaurant."
+      - name: avg_prep_time_mins
+        description: "Average food preparation time in minutes."
+      - name: is_active
+        description: "Flag indicating whether the restaurant is currently active."
+      - name: created_at
+        description: "Timestamp when the restaurant profile was created."
+      - name: updated_at
+        description: "Timestamp when the restaurant profile was last updated."
+
+  - name: bronze_supabase__orders
+    description: "Cleaned Bronze snapshot of Supabase orders with pricing, delivery coordinates, lifecycle timestamps, and foreign key checks."
+    columns:
+      - name: order_id
+        description: "Unique identifier (primary key) for each customer order."
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "Foreign key referencing the customer who placed the order."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: restaurant_id
+        description: "Foreign key referencing the restaurant fulfilling the order."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__restaurants')
+                field: restaurant_id
+              config:
+                severity: warn
+      - name: courier_id
+        description: "Foreign key referencing the courier assigned to deliver the order (nullable if unassigned or cancelled)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__couriers')
+                field: courier_id
+              config:
+                severity: warn
+      - name: subtotal_amount
+        description: "Order item subtotal before delivery fees and discounts."
+      - name: delivery_fee
+        description: "Delivery fee charged on the order."
+      - name: discount_amount
+        description: "Discount amount applied to the order."
+      - name: total_amount
+        description: "Total order amount charged to the customer."
+      - name: delivery_latitude
+        description: "Latitude coordinate of the delivery drop-off location."
+      - name: delivery_longitude
+        description: "Longitude coordinate of the delivery drop-off location."
+      - name: promo_code
+        description: "Promotional code applied to the order, if any."
+      - name: order_status
+        description: "Current lifecycle state of the order."
+      - name: placed_at
+        description: "Timestamp when the order was placed."
+      - name: preparing_at
+        description: "Timestamp when the restaurant began preparing the order."
+      - name: picked_up_at
+        description: "Timestamp when the order was picked up for delivery."
+      - name: delivered_at
+        description: "Timestamp when the order was delivered to the customer."
+      - name: cancelled_at
+        description: "Timestamp when the order was cancelled, if applicable."
+      - name: updated_at
+        description: "Timestamp when the order record was last updated."
+
+  - name: bronze_supabase__payments
+    description: "Cleaned Bronze snapshot of Supabase payment transactions linked to orders."
+    columns:
+      - name: payment_id
+        description: "Unique identifier (primary key) for each payment transaction."
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign key referencing the order being paid for."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: amount
+        description: "Payment transaction amount."
+      - name: payment_method
+        description: "Payment method used (e.g., card, wallet, cash)."
+      - name: payment_status
+        description: "Status or outcome of the payment attempt."
+      - name: currency
+        description: "Currency code for the transaction."
+      - name: provider_txn_ref
+        description: "External transaction reference from the payment provider."
+      - name: attempt_number
+        description: "Sequential attempt number for the payment."
+      - name: created_at
+        description: "Timestamp when the payment record was created."
+      - name: updated_at
+        description: "Timestamp when the payment record was last updated."
+
+  - name: bronze_supabase__order_items
+    description: "Cleaned Bronze snapshot of Supabase order line items."
+    columns:
+      - name: order_item_id
+        description: "Unique identifier (primary key) for each order line item."
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign key referencing the parent order."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: quantity
+        description: "Quantity of the menu item ordered."
+      - name: unit_price
+        description: "Price per single unit of the menu item."
+      - name: line_total
+        description: "Total price for the line item."
+      - name: item_name
+        description: "Name of the ordered menu item."
+      - name: item_category
+        description: "Category or section of the menu item."
+      - name: created_at
+        description: "Timestamp when the order line item was created."

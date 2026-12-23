@@ -22,3 +22,5 @@ transformation/target/
 dbt_packages/
 airflow/logs/
 logs/
+target/
+edr_target/

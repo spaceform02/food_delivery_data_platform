@@ -1,0 +1,144 @@
+version: 2
+
+models:
+  - name: fct_order_profitability
+    description: >
+      Gold-layer order profitability fact table at the order_id grain. Combines
+      deduplicated orders, payments, refunds, historical restaurant commission
+      contracts, courier shift bonuses, and marketing promo rules to compute
+      commission, promo eligibility/leakage variance, and net contribution margin.
+      Orders with refunds (approved, pending, or refund_amount > 0) or cancelled
+      orders have net_contribution_margin set to NULL to prevent restatements.
+    columns:
+      # Primary Key
+      - name: order_id
+        description: Unique identifier for the order (grain of the fact table).
+        data_tests:
+          - unique
+          - not_null
+
+      # Foreign Keys & Identifiers
+      - name: user_id
+        description: Foreign key referencing the customer who placed the order.
+        data_tests:
+          - not_null
+
+      - name: restaurant_id
+        description: Foreign key referencing the fulfilling restaurant.
+        data_tests:
+          - not_null
+
+      - name: courier_id
+        description: Foreign key referencing the courier assigned to the order, if any.
+
+      - name: payment_id
+        description: Foreign key referencing the payment record associated with the order.
+
+      - name: ticket_id
+        description: Foreign key referencing the refund/support ticket, if a refund exists.
+
+      - name: contract_id
+        description: Foreign key referencing the active restaurant commission contract at order placement time.
+
+      - name: shift_id
+        description: Foreign key referencing the courier shift covering the order pickup timestamp.
+
+      - name: campaign_promo_id
+        description: Foreign key referencing the matched marketing promo campaign, if applicable.
+
+      - name: promo_code
+        description: Promotional code applied on the order (normalized/trimmed).
+
+      # Dimension Attributes / Statuses
+      - name: order_status
+        description: Lifecycle status of the order (e.g., delivered, cancelled, refunded).
+        data_tests:
+          - not_null
+
+      - name: payment_status
+        description: Settlement status of the order payment (e.g., captured, refunded, failed).
+
+      - name: refund_status
+        description: Current status of any refund ticket (e.g., approved, pending, rejected).
+
+      # Fact Measures
+      - name: list_price
+        description: Order food subtotal before discounts, delivery fees, and refunds.
+        data_tests:
+          - not_null
+
+      - name: delivery_fee
+        description: Delivery fee charged on the order.
+
+      - name: discount_amount
+        description: Realized discount amount applied to the order.
+
+      - name: discounted_total
+        description: Order total after applying discounts (from the orders table).
+
+      - name: amount_paid
+        description: Total amount settled/paid in the payment table.
+
+      - name: total_payment_attempts
+        description: Total number of payment attempts recorded for the order.
+
+      - name: failed_attempt_account
+        description: >
+          Number of failed payment attempts recorded for the order (verify whether
+          upstream Silver renamed this to failed_attempt_count).
+
+      - name: refund_amount
+        description: Refunded amount associated with the order, if any.
+
+      - name: commission_pct
+        description: Restaurant commission percentage effective at order_placed_at.
+
+      - name: peak_bonus_per_order
+        description: >
+          Per-order peak bonus from the matched courier shift, coalesced to 0 when
+          no shift bonus applies.
+        data_tests:
+          - not_null
+
+      # Profitability Metrics
+      - name: total_price
+        description: Derived gross order value (COALESCE(list_price, 0) + COALESCE(delivery_fee, 0)).
+        data_tests:
+          - not_null
+
+      - name: commission_amount
+        description: >
+          Marketplace commission earned on the order
+          (COALESCE(list_price, 0) * (COALESCE(commission_pct, 0) / 100.0)).
+        data_tests:
+          - not_null
+
+      # Promo Eligibility & Audit
+      - name: is_promo_eligible
+        description: >
+          Boolean flag indicating whether the order met campaign, city
+          (lisbon, coimbra, or all), and minimum subtotal rules.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+
+      - name: eligible_promo_discount_amount
+        description: >
+          Rule-based expected discount calculated from matching promo campaign
+          terms (0 when ineligible or unmatched).
+        data_tests:
+          - not_null
+
+      - name: discount_variance
+        description: >
+          Leakage/audit variance computed as COALESCE(discount_amount, 0) -
+          eligible_promo_discount_amount.
+        data_tests:
+          - not_null
+
+      - name: net_contribution_margin
+        description: >
+          Marketplace net contribution margin: commission_amount + delivery_fee -
+          discount_amount - peak_bonus_per_order. NULL for cancelled, pending, or
+          refunded/refund_amount > 0 orders.

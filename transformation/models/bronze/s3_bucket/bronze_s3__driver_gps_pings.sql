@@ -23,7 +23,7 @@ format_data AS (
         CAST(heading_deg AS DOUBLE) AS heading_deg,
         CAST(accuracy_m AS DOUBLE) AS accuracy_m,
         TRIM(CAST(courier_status AS STRING)) AS courier_status,
-        CAST(battery_pct AS INT) AS battery_pct,
+        CAST(battery_pct AS INT) AS battery_pct
     FROM source_data
 )
 

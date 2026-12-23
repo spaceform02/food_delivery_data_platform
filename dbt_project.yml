@@ -11,11 +11,11 @@ profile: 'transformation'
 # These configurations specify where dbt should look for different types of files.
 # The `model-paths` config, for example, states that models in this project can be
 # found in the "models/" directory. You probably won't need to change these!
-model-paths: ["models"]
+model-paths: ["transformation/models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
 seed-paths: ["seeds"]
-macro-paths: ["macros"]
+macro-paths: ["transformation/macros"]
 snapshot-paths: ["snapshots"]
 
 clean-targets:         # directories to be removed by `dbt clean`
@@ -32,14 +32,14 @@ clean-targets:         # directories to be removed by `dbt clean`
 models:
   transformation:
     +materialized: table
-    staging:
-      +schema: staging
+    bronze:
+      +schema: bronze
       +materialized: view      
-    intermediate:
-      +schema: intermediate
+    silver:
+      +schema: silver
       +materialized: table      
-    marts:
-      +schema: mart
+    gold:
+      +schema: gold
       +materialized: table
-    elementary:
+  elementary:
     +schema: "elementary"

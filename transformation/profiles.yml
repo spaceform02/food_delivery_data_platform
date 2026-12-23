@@ -55,7 +55,7 @@ elementary:
       host: "{{ env_var('DATABRICKS_HOST') }}"
       http_path: "{{ env_var('DEV_HTTP_PATH') }}"
       catalog: "{{ env_var('DEV_CATALOG') }}"
-      schema: "{{ env_var('DEV_SCHEMA', 'elementary') }}"
+      schema: "{{ env_var('ELEMENTARY_SCHEMA', 'elementary') }}"
       token: "{{ env_var('DATABRICKS_PAT_TOKEN') }}"
 
   

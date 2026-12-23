@@ -1,0 +1,227 @@
+version: 2
+
+models:
+  - name: silver__orders_deduped
+    description: "Deduplicated Silver orders table at one row per order_id, retaining the most recently updated record (tie-broken by earliest placed_at)."
+    columns:
+      - name: order_id
+        description: "Unique identifier (primary key) for each customer order."
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "Foreign key referencing the customer who placed the order."
+      - name: restaurant_id
+        description: "Foreign key referencing the restaurant fulfilling the order."
+      - name: courier_id
+        description: "Foreign key referencing the courier assigned to the order, if any."
+      - name: list_price
+        description: "Order item subtotal before delivery fees and discounts."
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      - name: delivery_fee
+        description: "Delivery fee charged on the order."
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      - name: discount_amount
+        description: "Promotional or discount amount applied to the order."
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      - name: discounted_total
+        description: "Total order amount charged to the customer."
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      - name: promo_code
+        description: "Promotional code applied to the order, if any."
+      - name: order_status
+        description: "Current lifecycle state of the order."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - delivered
+                  - picked_up
+                  - preparing
+                  - cancelled
+                  - placed
+      - name: placed_at
+        description: "Timestamp when the order was placed."
+      - name: preparing_at
+        description: "Timestamp when the restaurant began preparing the order."
+      - name: accepted_at
+        description: "Timestamp when the order was picked up/accepted for delivery."
+      - name: delivered_at
+        description: "Timestamp when the order was delivered to the customer."
+      - name: cancelled_at
+        description: "Timestamp when the order was cancelled, if applicable."
+      - name: updated_at
+        description: "Timestamp when the order record was last updated."
+
+  - name: silver__payment_by_order
+    description: "Order-grain payment summary combining deduplicated attempt aggregations with metadata from the latest payment attempt."
+    columns:
+      - name: order_id
+        description: "Unique order identifier (primary key at order grain) referencing the orders model."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver__orders_deduped')
+                field: order_id
+      - name: payment_id
+        description: "Identifier of the most recent payment attempt for the order."
+        data_tests:
+          - unique
+          - not_null
+      - name: amount_paid
+        description: "Total captured/succeeded payment amount across attempts for the order."
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      - name: total_payment_attempts
+        description: "Total number of deduplicated payment attempts recorded for the order."
+      - name: failed_attempt_account
+        description: "Count of payment attempts with a failed status for the order."
+      - name: payment_method
+        description: "Payment method used on the latest attempt."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - bank_transfer
+                  - card
+                  - wallet
+                  - cash_on_delivery
+      - name: payment_status
+        description: "Status of the latest payment attempt for the order."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - failed
+                  - succeeded
+      - name: currency
+        description: "Currency code of the payment transaction."
+      - name: created_at
+        description: "Timestamp when the latest payment attempt was created."
+      - name: updated_at
+        description: "Timestamp when the latest payment attempt was last updated."
+
+  - name: silver__refunds_by_order
+    description: "Deduplicated Silver support refund and dispute records with leading '#' stripped from order_id."
+    columns:
+      - name: ticket_id
+        description: "Unique identifier (primary key) for each support refund or dispute ticket."
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Normalized foreign key referencing the associated order."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver__orders_deduped')
+                field: order_id
+      - name: refund_amount
+        description: "Monetary amount refunded or disputed on the ticket."
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      - name: reason
+        description: "Reported reason for the refund or dispute."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - late_delivery
+                  - cold_food
+                  - missing_item
+                  - wrong_order
+      - name: status
+        description: "Resolution status of the support ticket."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - approved
+                  - pending
+      - name: created_at
+        description: "Timestamp when the support ticket was created."
+
+  - name: silver__restaurant_commission
+    description: "Deduplicated Silver restaurant commission contracts with cleaned restaurant names and an active-contract flag."
+    columns:
+      - name: contract_id
+        description: "Unique identifier (primary key) for each restaurant commission contract."
+        data_tests:
+          - unique
+          - not_null
+      - name: restaurant_id
+        description: "Foreign key referencing the restaurant covered by the contract."
+        data_tests:
+          - not_null
+      - name: commission_pct
+        description: "Commission percentage charged to the restaurant."
+      - name: onboarding_fee
+        description: "One-time onboarding fee specified in the contract."
+      - name: restaurant_name
+        description: "Restaurant name with trailing ' #<digits>' suffix removed."
+      - name: effective_from
+        description: "Date when the commission contract becomes effective."
+      - name: effective_to
+        description: "Date when the commission contract expires."
+      - name: is_contract_effective
+        description: "Boolean flag indicating whether the contract is currently effective as of CURRENT_DATE()."
+
+  - name: silver__courier_shifts
+    description: "Deduplicated Silver courier shift incentives retaining the earliest shift record per shift_id."
+    columns:
+      - name: shift_id
+        description: "Unique identifier (primary key) for each courier shift."
+        data_tests:
+          - unique
+          - not_null
+      - name: courier_id
+        description: "Foreign key referencing the courier assigned to the shift."
+        data_tests:
+          - not_null
+      - name: base_hourly_rate
+        description: "Base hourly pay rate for the shift."
+      - name: peak_bonus_per_order
+        description: "Per-order bonus paid during peak hours."
+      - name: city
+        description: "City where the courier shift takes place."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - braga
+                  - porto
+                  - lisbon
+                  - coimbra
+      - name: vehicle_type
+        description: "Vehicle type used during the shift."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - scooter
+                  - bicycle
+                  - motocycle
+      - name: shift_start_ts
+        description: "Timestamp when the shift started."
+      - name: shift_end_ts
+        description: "Timestamp when the shift ended."

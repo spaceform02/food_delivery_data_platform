@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: bronze_s3__app_events
+    description: "Cleaned Bronze snapshot of S3 mobile/web app events with trimmed strings, typed timestamps, and referential checks to Supabase entities."
+    columns:
+      - name: event_id
+        description: "Unique identifier (primary key) for each tracked app event."
+        data_tests:
+          - unique
+          - not_null
+      - name: session_id
+        description: "Identifier for the user session during which the event occurred."
+        data_tests:
+          - not_null
+      - name: user_id
+        description: "Foreign key referencing the user who triggered the event (nullable for anonymous/unauthenticated events)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: order_id
+        description: "Foreign key referencing the associated order, if the event occurred during an order flow."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: restaurant_id
+        description: "Foreign key referencing the restaurant associated with the event, if applicable."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__restaurants')
+                field: restaurant_id
+              config:
+                severity: warn
+      - name: event_name
+        description: "Name or type of the tracked event (e.g., app_open, view_restaurant, checkout)."
+      - name: event_timestamp
+        description: "Timestamp when the event occurred on the client device."
+      - name: ingested_at
+        description: "Timestamp when the event was ingested into S3."
+      - name: promo_code
+        description: "Promotional code associated with the event, if any."
+      - name: device_platform
+        description: "Client platform or operating system (e.g., iOS, Android, web)."
+      - name: app_version
+        description: "Version string of the application used when the event was fired."
+      - name: city
+        description: "City context associated with the event."
+      - name: event_properties
+        description: "JSON/string payload containing additional event-specific metadata and attributes."
+
+  - name: bronze_s3__driver_gps_pings
+    description: "Cleaned Bronze snapshot of S3 courier GPS telemetry pings with typed coordinates, motion metrics, and timestamps. Contains duplicate ping_id rows sharing identical timestamps, which are deduplicated downstream in Silver."
+    columns:
+      - name: ping_id
+        description: "Identifier for each GPS ping emitted by a courier device (not unique in Bronze due to duplicate retries)."
+        data_tests:
+          - not_null
+      - name: courier_id
+        description: "Foreign key referencing the courier emitting the GPS ping."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__couriers')
+                field: courier_id
+              config:
+                severity: warn
+      - name: order_id
+        description: "Foreign key referencing the active order associated with the ping (nullable when the courier is idle or between deliveries)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: ping_timestamp
+        description: "Timestamp when the GPS reading was captured on the courier's device."
+      - name: received_at
+        description: "Timestamp when the GPS ping was received by the ingestion backend."
+      - name: latitude
+        description: "Latitude coordinate of the courier's location."
+      - name: longitude
+        description: "Longitude coordinate of the courier's location."
+      - name: speed_kmh
+        description: "Courier travel speed in kilometers per hour at the time of the ping."
+      - name: heading_deg
+        description: "Compass heading/bearing of the courier in degrees."
+      - name: accuracy_m
+        description: "Estimated horizontal GPS accuracy radius in meters."
+      - name: courier_status
+        description: "Operational status of the courier at the time of the ping (e.g., available, en_route, delivering)."
+      - name: battery_pct
+        description: "Battery level percentage of the courier's device."

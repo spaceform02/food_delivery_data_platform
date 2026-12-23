@@ -19,7 +19,7 @@ format_data AS (
         TRIM(CAST(city AS STRING)) AS city,
         TRIM(CAST(vehicle_type AS STRING)) AS vehicle_type,
         CAST(shift_start_ts AS TIMESTAMP) AS shift_start_ts,
-        CAST(shift_end_ts AS TIMESTAMP) AS shift_end_ts,
+        CAST(shift_end_ts AS TIMESTAMP) AS shift_end_ts
     FROM source_data
 )
 

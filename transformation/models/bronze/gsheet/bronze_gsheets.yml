@@ -1,0 +1,114 @@
+version: 2
+
+models:
+  - name: bronze_gsheets__support_refunds_disputes
+    description: "Cleaned Bronze snapshot of Google Sheets support refund and dispute tickets with typed amounts and timestamps."
+    columns:
+      - name: ticket_id
+        description: "Unique identifier (primary key) for each support refund or dispute ticket."
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign key referencing the order associated with the support ticket."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: refund_amount
+        description: "Monetary amount refunded or disputed on the ticket."
+      - name: reason
+        description: "Reported reason for the refund or dispute."
+      - name: status
+        description: "Current resolution status of the support ticket."
+      - name: created_at
+        description: "Timestamp when the support ticket was created."
+
+  - name: bronze_gsheets__courier_shifts_incentives
+    description: "Cleaned Bronze snapshot of Google Sheets courier shift schedules, base pay rates, and peak-hour bonuses."
+    columns:
+      - name: shift_id
+        description: "Unique identifier (primary key) for each courier shift."
+        data_tests:
+          - unique
+          - not_null
+      - name: courier_id
+        description: "Foreign key referencing the courier assigned to the shift."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__couriers')
+                field: courier_id
+              config:
+                severity: warn
+      - name: base_hourly_rate
+        description: "Base hourly pay rate for the courier shift."
+      - name: peak_bonus_per_order
+        description: "Additional bonus paid per order completed during peak hours."
+      - name: city
+        description: "City where the courier shift takes place."
+      - name: vehicle_type
+        description: "Type of vehicle used during the shift."
+      - name: shift_start_ts
+        description: "Timestamp when the shift started."
+      - name: shift_end_ts
+        description: "Timestamp when the shift ended."
+
+  - name: bronze_gsheets__marketing_campaigns_promos
+    description: "Cleaned Bronze snapshot of Google Sheets marketing campaigns and promotional code rules."
+    columns:
+      - name: campaign_promo_id
+        description: "Unique identifier (primary key) for each marketing campaign promo entry."
+        data_tests:
+          - unique
+          - not_null
+      - name: discount_type
+        description: "The way the discount should be applied."
+      - name: discount_value
+        description: "Discount value offered by the promotional code."
+      - name: min_order_subtotal
+        description: "Minimum order subtotal required to qualify for the promotion."
+      - name: campaign_name
+        description: "Name of the marketing campaign."
+      - name: promo_code
+        description: "Promotional code applied by customers at checkout."
+      - name: start_date
+        description: "Start date when the promotion becomes active."
+      - name: end_date
+        description: "End date when the promotion expires."
+      - name: target_city
+        description: "City targeted by the marketing campaign."
+
+  - name: bronze_gsheets__restaurant_commission_contracts
+    description: "Cleaned Bronze snapshot of Google Sheets restaurant commission agreements and effective dates."
+    columns:
+      - name: contract_id
+        description: "Unique identifier (primary key) for each restaurant commission contract."
+        data_tests:
+          - unique
+          - not_null
+      - name: restaurant_id
+        description: "Foreign key referencing the restaurant covered by the contract."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_supabase__restaurants')
+                field: restaurant_id
+              config:
+                severity: warn
+      - name: commission_pct
+        description: "Commission percentage charged to the restaurant on orders."
+      - name: onboarding_fee
+        description: "One-time onboarding fee agreed upon in the contract."
+      - name: restaurant_name
+        description: "Name of the restaurant as recorded on the contract."
+      - name: effective_from
+        description: "Date when the commission contract terms take effect."
+      - name: effective_to
+        description: "Date when the commission contract terms expire."
