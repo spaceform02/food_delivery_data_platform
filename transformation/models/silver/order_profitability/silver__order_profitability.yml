@@ -90,7 +90,7 @@ models:
                 expression: ">= 0"
       - name: total_payment_attempts
         description: "Total number of deduplicated payment attempts recorded for the order."
-      - name: failed_attempt_account
+      - name: failed_attempt_count
         description: "Count of payment attempts with a failed status for the order."
       - name: payment_method
         description: "Payment method used on the latest attempt."
@@ -117,7 +117,7 @@ models:
       - name: updated_at
         description: "Timestamp when the latest payment attempt was last updated."
 
-  - name: silver__refunds_by_order
+  - name: silver__support_refunds_by_order
     description: "Deduplicated Silver support refund and dispute records with leading '#' stripped from order_id."
     columns:
       - name: ticket_id
@@ -161,7 +161,7 @@ models:
       - name: created_at
         description: "Timestamp when the support ticket was created."
 
-  - name: silver__restaurant_commission
+  - name: silver__restaurant_commission_by_orders
     description: "Deduplicated Silver restaurant commission contracts with cleaned restaurant names and an active-contract flag."
     columns:
       - name: contract_id
@@ -186,7 +186,7 @@ models:
       - name: is_contract_effective
         description: "Boolean flag indicating whether the contract is currently effective as of CURRENT_DATE()."
 
-  - name: silver__courier_shifts
+  - name: silver__courier_incentives_by_order
     description: "Deduplicated Silver courier shift incentives retaining the earliest shift record per shift_id."
     columns:
       - name: shift_id
@@ -208,10 +208,10 @@ models:
           - accepted_values:
               arguments:
                 values:
-                  - braga
-                  - porto
-                  - lisbon
-                  - coimbra
+                  - Braga
+                  - Porto
+                  - Lisbon
+                  - Coimbra
       - name: vehicle_type
         description: "Vehicle type used during the shift."
         data_tests:
@@ -220,7 +220,7 @@ models:
                 values:
                   - scooter
                   - bicycle
-                  - motocycle
+                  - motorcycle
       - name: shift_start_ts
         description: "Timestamp when the shift started."
       - name: shift_end_ts

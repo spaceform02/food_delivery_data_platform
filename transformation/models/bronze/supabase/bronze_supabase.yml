@@ -109,13 +109,13 @@ models:
                 field: courier_id
               config:
                 severity: warn
-      - name: subtotal_amount
+      - name: list_price
         description: "Order item subtotal before delivery fees and discounts."
       - name: delivery_fee
         description: "Delivery fee charged on the order."
       - name: discount_amount
         description: "Discount amount applied to the order."
-      - name: total_amount
+      - name: discounted_total
         description: "Total order amount charged to the customer."
       - name: delivery_latitude
         description: "Latitude coordinate of the delivery drop-off location."

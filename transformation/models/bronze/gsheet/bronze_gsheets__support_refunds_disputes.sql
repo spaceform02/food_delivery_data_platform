@@ -11,7 +11,8 @@ format_data AS (
         TRIM(CAST(ticket_id AS STRING)) AS ticket_id,
 
         --FK
-        TRIM(CAST(order_id AS STRING)) AS order_id,
+        LOWER(TRIM(CAST(order_id AS STRING))) AS order_id
+,
 
         --Support refund facts
         CAST(refund_amount AS DOUBLE) AS refund_amount,

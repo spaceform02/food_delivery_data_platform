@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: fct_order_profitability
+  - name: gold__fct_order_profitability
     description: >
       Gold-layer order profitability fact table at the order_id grain. Combines
       deduplicated orders, payments, refunds, historical restaurant commission
@@ -82,7 +82,7 @@ models:
       - name: total_payment_attempts
         description: Total number of payment attempts recorded for the order.
 
-      - name: failed_attempt_account
+      - name: failed_attempt_count
         description: >
           Number of failed payment attempts recorded for the order (verify whether
           upstream Silver renamed this to failed_attempt_count).

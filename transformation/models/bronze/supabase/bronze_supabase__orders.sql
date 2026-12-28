@@ -16,7 +16,7 @@ format_data AS (
         TRIM(CAST(courier_id AS STRING)) AS courier_id,
 
         -- Order Facts
-        subtotal_amount AS subtotal_amount,
+        subtotal_amount AS list_price,
         delivery_fee AS delivery_fee,
         discount_amount AS discount_amount,
         total_amount AS discounted_total,

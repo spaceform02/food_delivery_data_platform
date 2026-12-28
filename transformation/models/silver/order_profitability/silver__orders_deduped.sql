@@ -13,21 +13,21 @@ WITH deduped_orders AS (
 
 --Rename columns to properly refect the business semantics
 
-WITH renamed_column AS (
+renamed_column AS (
     SELECT 
      -- PK
         order_id,
 
         -- FKs
-        user_id AS STRING,
+        user_id,
         restaurant_id,
         courier_id,
 
         -- Order Facts
-        subtotal_amount AS list_price,
+        list_price,
         delivery_fee AS delivery_fee,
         discount_amount AS discount_amount,
-        total_amount AS discounted_total,
+        discounted_total,
 
         -- Order Dimensions
         CAST(delivery_latitude AS DOUBLE) AS delivery_latitude,

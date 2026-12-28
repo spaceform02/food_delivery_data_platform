@@ -1,0 +1,130 @@
+version: 2
+
+models:
+  - name: silver__driver_gps_by_order
+    description: Deduplicated driver GPS telemetry aggregated to one row per order_id with distance and gap metrics.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          expression: "last_ping_at >= first_ping_at"
+    columns:
+      - name: order_id
+        description: Unique order identifier (grain of the aggregated GPS model).
+        data_tests:
+          - unique
+          - not_null
+      - name: primary_courier_id
+        description: Courier ID associated with the order's GPS pings (minimum value if reassigned).
+        data_tests:
+          - not_null
+      - name: gps_ping_count
+        description: Total number of deduplicated GPS pings recorded for the order.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+      - name: distinct_courier_count
+        description: Number of distinct couriers that emitted pings for this order (values > 1 indicate handoffs).
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+      - name: first_ping_at
+        description: Earliest deduplicated ping_timestamp recorded for the order.
+        data_tests:
+          - not_null
+      - name: last_ping_at
+        description: Latest deduplicated ping_timestamp recorded for the order.
+        data_tests:
+          - not_null
+      - name: last_received_at
+        description: Latest ingestion received_at timestamp among the order's deduplicated pings.
+      - name: gps_span_minutes
+        description: Elapsed time in minutes between first_ping_at and last_ping_at.
+        data_tests:
+          - not_null
+      - name: gps_distance_km
+        description: Cumulative Haversine travel distance in kilometers across sequential pings for the order.
+        data_tests:
+          - not_null
+      - name: avg_speed_kmh
+        description: Average reported courier speed in km/h across the order's pings.
+      - name: max_speed_kmh
+        description: Maximum reported courier speed in km/h recorded for the order.
+      - name: max_ping_gap_seconds
+        description: Largest time gap in seconds between consecutive pings for the order.
+        data_tests:
+          - not_null
+      - name: ping_gaps_over_5m
+        description: Count of consecutive ping intervals exceeding 300 seconds (5 minutes).
+        data_tests:
+          - not_null
+      - name: best_accuracy_m
+        description: Smallest (most accurate) GPS horizontal accuracy radius in meters.
+      - name: avg_accuracy_m
+        description: Mean GPS horizontal accuracy radius in meters across the order's pings.
+      - name: min_battery_pct
+        description: Lowest courier device battery percentage observed during the order.
+      - name: avg_battery_pct
+        description: Mean courier device battery percentage observed during the order.
+
+  - name: silver__restaurants_delay
+    description: Deduplicated restaurant master table at one row per restaurant_id using the latest record.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          expression: "latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180"
+    columns:
+      - name: restaurant_id
+        description: Unique identifier for the restaurant (primary key).
+        data_tests:
+          - unique
+          - not_null
+
+      - name: restaurant_name
+        description: Display name of the restaurant.
+        data_tests:
+          - not_null
+
+      - name: cuisine_type
+        description: Primary cuisine category of the restaurant.
+
+      - name: city
+        description: City where the restaurant operates.
+        data_tests:
+          - not_null
+
+      - name: street_address
+        description: Street address of the restaurant location.
+
+      - name: latitude
+        description: Geographic latitude coordinate of the restaurant.
+        data_tests:
+          - not_null
+
+      - name: longitude
+        description: Geographic longitude coordinate of the restaurant.
+        data_tests:
+          - not_null
+
+      - name: avg_prep_time_mins
+        description: Average kitchen preparation time in minutes for the restaurant.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      - name: is_active
+        description: Flag indicating whether the restaurant is currently active on the platform.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+
+      - name: created_at
+        description: Timestamp when the restaurant record was originally created.
+        data_tests:
+          - not_null
+
+      - name: updated_at
+        description: Timestamp of the most recent update to the restaurant record.
+        data_tests:
+          - not_null

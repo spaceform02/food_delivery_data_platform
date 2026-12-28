@@ -34,7 +34,7 @@ aggregated AS (
         order_id,
         SUM(CASE WHEN payment_status = 'succeeded' THEN amount ELSE 0 END) AS amount_paid,
         COUNT(*)  AS total_attempt_count,
-        COUNT(CASE WHEN payment_status ='failed' THEN 1 END) AS failed_attempt_account
+        COUNT(CASE WHEN payment_status ='failed' THEN 1 END) AS failed_attempt_count
     FROM deduped_payments   
     GROUP BY order_id
 )
@@ -48,8 +48,8 @@ SELECT
 
     --fact
     a.amount_paid,
-    a.total_payment_attempts,
-    a.failed_attempt_account,
+    a.total_attempt_count AS total_payment_attempts,
+    a.failed_attempt_count,
 
     --dimension
     r.payment_method,
