@@ -68,15 +68,15 @@ SELECT
     MIN(ping_timestamp) AS first_ping_at,
     MAX(ping_timestamp) AS last_ping_at,
     MAX(received_at) AS last_received_at,
-    TIMESTAMPDIFF(MINUTE, MIN(ping_timestamp), MAX(ping_timestamp)) AS gps_span_minutes,
+    ROUND(TIMESTAMPDIFF(SECOND, MIN(ping_timestamp), MAX(ping_timestamp)) / 60.0, 2) AS gps_span_minutes,
     ROUND(SUM(leg_km), 3) AS gps_distance_km,
-    AVG(speed_kmh) AS avg_speed_kmh,
+    ROUND(AVG(speed_kmh), 2) AS avg_speed_kmh,
     MAX(speed_kmh) AS max_speed_kmh,
     MAX(gap_seconds) AS max_ping_gap_seconds,
     COUNT_IF(gap_seconds > 300) AS ping_gaps_over_5m,
     MIN(accuracy_m) AS best_accuracy_m,
-    AVG(accuracy_m) AS avg_accuracy_m,
+    ROUND(AVG(accuracy_m), 1) AS avg_accuracy_m,
     MIN(battery_pct) AS min_battery_pct,
-    AVG(battery_pct) AS avg_battery_pct
+    ROUND(AVG(battery_pct), 2) AS avg_battery_pct
 FROM leg_metrics
 GROUP BY order_id
