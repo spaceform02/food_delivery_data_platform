@@ -1,0 +1,120 @@
+version: 2
+
+models:
+  - name: gold__dim_restaurants
+    description: "Restaurant dimension table with city, cuisine, and expected prep time attributes (one row per restaurant_id)."
+    columns:
+      - name: restaurant_id
+        description: "Unique identifier for the restaurant."
+        data_tests:
+          - not_null
+          - unique
+      - name: restaurant_name
+        description: "Display name of the restaurant."
+      - name: city
+        description: "Normalized city where the restaurant operates."
+        data_tests:
+          - not_null
+      - name: cuisine_type
+        description: "Normalized cuisine category for the restaurant."
+      - name: avg_prep_time_mins
+        description: "Historical or configured average preparation time in minutes."
+      - name: is_active
+        description: "Indicates whether the restaurant is currently active."
+
+  - name: gold__dim_sessions
+    description: "Session context dimension storing device, app version, city, and promo attributes (one row per session_id)."
+    columns:
+      - name: session_id
+        description: "Unique identifier for the app session."
+        data_tests:
+          - not_null
+          - unique
+      - name: city
+        description: "Normalized city captured during the session."
+      - name: device_platform
+        description: "Client platform used in the session (e.g., web, ios, android)."
+      - name: app_version
+        description: "Application version used in the session."
+      - name: promo_code
+        description: "Promotional code viewed or applied during the session, if any."
+
+  - name: gold__dim_promos
+    description: "Marketing promotion dimension table (one row per campaign_promo_id)."
+    columns:
+      - name: campaign_promo_id
+        description: "Unique identifier for the marketing campaign promotion."
+        data_tests:
+          - not_null
+          - unique
+      - name: promo_code
+        description: "Normalized promotional code (1-to-1 with campaign_promo_id)."
+        data_tests:
+          - not_null
+          - unique
+      - name: discount_type
+        description: "Type of discount applied (e.g., percentage, fixed)."
+      - name: discount_value
+        description: "Numeric value of the discount."
+      - name: target_city
+        description: "City targeted by the promotion, or 'all'."
+      - name: start_date
+        description: "Campaign start date."
+        data_tests:
+          - not_null
+      - name: end_date
+        description: "Campaign end date."
+        data_tests:
+          - not_null
+
+  - name: gold__dim_couriers
+    description: "Courier dimension table derived from shift and incentive records (one row per courier_id)."
+    columns:
+      - name: courier_id
+        description: "Unique identifier for the courier."
+        data_tests:
+          - not_null
+          - unique
+      - name: home_city
+        description: "Primary normalized city associated with the courier's shifts."
+      - name: first_shift_at
+        description: "Earliest recorded shift start timestamp."
+      - name: last_shift_at
+        description: "Latest recorded shift end timestamp."
+
+  - name: gold__dim_users
+    description: "Customer dimension combining deduplicated user profile attributes with lifetime order metrics (one row per user_id)."
+    columns:
+      - name: user_id
+        description: "Unique identifier for the user."
+        data_tests:
+          - not_null
+          - unique
+      - name: full_name
+        description: "Full name of the user."
+      - name: email
+        description: "Email address associated with the user account."
+      - name: phone_number
+        description: "Phone number associated with the user account."
+      - name: first_order_at
+        description: "Timestamp of the user's earliest placed order."
+      - name: last_order_at
+        description: "Timestamp of the user's most recent placed order."
+      - name: lifetime_valid_orders
+        description: "Total count of distinct non-cancelled orders placed by the user."
+        data_tests:
+          - not_null
+      - name: lifetime_cancelled_orders
+        description: "Total count of distinct cancelled orders placed by the user."
+        data_tests:
+          - not_null
+      - name: account_status
+        description: "Current status of the user account (e.g., active, inactive, suspended)."
+        data_tests:
+          - not_null
+      - name: signup_at
+        description: "Timestamp when the user account was created."
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Timestamp when the user record was last updated."

@@ -58,8 +58,8 @@ joined_all AS (
     d.gps_ping_count,
     d.max_ping_gap_seconds,
     d.ping_gaps_over_5m,
-    d.distinct_courier_count,
-    FROM orders AS r
+    d.distinct_courier_count
+    FROM orders AS o
     LEFT JOIN courier AS c
         ON o.courier_id = c.courier_id
         AND o.picked_up_at >= c.shift_start_ts

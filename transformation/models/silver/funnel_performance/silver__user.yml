@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: silver__users_deduped
+    description: "Deduplicated copy of bronze_supabase__users (one row per user_id), keeping the latest signup_at and breaking ties by updated_at."
+    columns:
+      - name: user_id
+        description: "Unique identifier for the user."
+        data_tests:
+          - not_null
+          - unique
+      - name: full_name
+        description: "Full name of the user."
+      - name: email
+        description: "Email address associated with the user account."
+      - name: phone_number
+        description: "Phone number associated with the user account."
+      - name: city
+        description: "City associated with the user profile."
+      - name: account_status
+        description: "Current status of the user account (e.g., active, inactive, suspended)."
+        data_tests:
+          - not_null
+      - name: signup_at
+        description: "Timestamp when the user account was created."
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Timestamp when the user record was last updated."

@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: silver__app_event
+    description: "Deduplicated S3 app telemetry events (one row per event_id) with normalized optional fields and extracted cart metrics."
+    columns:
+      - name: event_id
+        description: "Unique identifier for the app event."
+        data_tests:
+          - not_null
+          - unique
+      - name: session_id
+        description: "Identifier for the user's app browsing or ordering session."
+        data_tests:
+          - not_null
+      - name: user_id
+        description: "Identifier for the user who triggered the event."
+        data_tests:
+          - not_null
+      - name: restaurant_id
+        description: "Identifier for the restaurant associated with the event, if applicable."
+      - name: order_id
+        description: "Normalized order identifier linked to the event; empty strings are converted to null."
+      - name: promo_code
+        description: "Normalized promotional code applied or viewed during the event; empty strings are converted to null."
+      - name: city
+        description: "City associated with the event context."
+      - name: device_platform
+        description: "Client platform where the event occurred (e.g., web, ios, android)."
+      - name: app_version
+        description: "Application release version that emitted the event."
+      - name: event_name
+        description: "Normalized name of the tracked funnel or interaction event."
+        data_tests:
+          - not_null
+      - name: event_timestamp
+        description: "Timestamp when the event originally occurred on the client."
+        data_tests:
+          - not_null
+      - name: ingested_at
+        description: "Timestamp when the event record was ingested into the warehouse."
+      - name: cart_value
+        description: "Monetary value of the cart extracted from event_properties when present."
+      - name: item_count
+        description: "Number of items in the cart extracted from event_properties when present."

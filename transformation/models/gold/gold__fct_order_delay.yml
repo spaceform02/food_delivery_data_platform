@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: gold__fct_order_delay
+    description: "Order-level fulfillment, transit duration, and GPS telemetry fact table (one row per order_id)."
+    columns:
+      - name: order_id
+        description: "Unique identifier for the order."
+        data_tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: "Identifier for the customer who placed the order."
+        data_tests:
+          - not_null
+      - name: restaurant_id
+        description: "Identifier for the fulfilling restaurant."
+        data_tests:
+          - not_null
+      - name: courier_id
+        description: "Identifier for the courier assigned to the order."
+      - name: shift_id
+        description: "Identifier for the courier shift overlapping the order pickup timestamp, if matched."
+      - name: placed_at
+        description: "Timestamp when the order was placed."
+        data_tests:
+          - not_null
+      - name: preparing_at
+        description: "Timestamp when the restaurant began preparing the order."
+      - name: picked_up_at
+        description: "Timestamp when the courier picked up the order."
+      - name: delivered_at
+        description: "Timestamp when the order was delivered."
+      - name: cancelled_at
+        description: "Timestamp when the order was cancelled, if applicable."
+      - name: first_ping_at
+        description: "Timestamp of the first GPS telemetry ping recorded for the order."
+      - name: last_ping_at
+        description: "Timestamp of the last GPS telemetry ping recorded for the order."
+      - name: placed_to_pickup_mins
+        description: "Elapsed minutes from placement to pickup; blends prep, courier arrival, and wait time since ready_at is unavailable."
+      - name: pickup_to_delivery_mins
+        description: "Elapsed minutes from pickup to delivery."
+      - name: total_delivery_mins
+        description: "Total elapsed minutes from order placement to delivery."
+      - name: courier_travelled_km
+        description: "Approximate distance in kilometers covered by GPS pings for the order."
+      - name: courier_transit_mins
+        description: "Approximate transit duration in minutes derived from GPS ping span."
+      - name: gps_ping_count
+        description: "Total number of GPS telemetry pings associated with the order."
+      - name: max_ping_gap_seconds
+        description: "Largest gap in seconds between consecutive GPS pings for the order."
+      - name: ping_gaps_over_5m
+        description: "Count of GPS telemetry gaps exceeding five minutes."
+      - name: distinct_courier_count
+        description: "Number of distinct couriers observed in GPS telemetry for the order."

@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: gold__fct_app_funnel
+    description: "Lean session-level app-to-checkout funnel fact table (one row per session_id)."
+    columns:
+      - name: session_id
+        description: "Unique identifier for the app session."
+        data_tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: "Foreign key to the user dimension."
+        data_tests:
+          - not_null
+      - name: restaurant_id
+        description: "Foreign key to the restaurant dimension."
+      - name: order_id
+        description: "Foreign key to the order fact/dimension when an order is linked."
+      - name: session_start_ts
+        description: "Timestamp of the first event in the session."
+        data_tests:
+          - not_null
+      - name: session_end_ts
+        description: "Timestamp of the last event in the session."
+        data_tests:
+          - not_null
+      - name: session_duration_mins
+        description: "Elapsed minutes between first and last session event."
+      - name: cart_to_checkout_mins
+        description: "Elapsed minutes between first item_added and first checkout_started event."
+      - name: total_events
+        description: "Total deduplicated events in the session."
+        data_tests:
+          - not_null
+      - name: max_cart_value
+        description: "Highest cart value recorded in the session."
+      - name: max_item_count
+        description: "Highest item count recorded in the session."
+      - name: reached_app_opened
+        description: "1 if app_opened occurred in the session, else 0."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: reached_restaurant_viewed
+        description: "1 if restaurant_viewed occurred in the session, else 0."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: reached_item_added
+        description: "1 if item_added occurred in the session, else 0."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: reached_checkout_started
+        description: "1 if checkout_started occurred in the session, else 0."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: reached_order_placed
+        description: "1 if order_placed occurred or a non-cancelled order exists, else 0."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: funnel_outcome
+        description: "Deepest stage reached or exact drop-off point for the session."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - converted
+                  - dropped_at_checkout
+                  - dropped_at_cart
+                  - dropped_at_restaurant_view
+                  - dropped_at_open

@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: gold__fct_promo_performance
+    description: "promo_performance fact table tracking first redemption, acquisition status, and repeat order counts after using a promotional code (one row per promo_code and user_id)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - promo_code
+              - user_id
+    columns:
+      - name: promo_code
+        description: "Promotional code redeemed by the user on at least one non-cancelled order."
+        data_tests:
+          - not_null
+      - name: user_id
+        description: "Identifier for the customer who redeemed the promotional code."
+        data_tests:
+          - not_null
+      - name: first_promo_used_at
+        description: "Timestamp of the user's earliest non-cancelled order using this promo code."
+        data_tests:
+          - not_null
+      - name: first_promo_order
+        description: "Chronological order sequence number (1 = first-ever order) for the user's first use of this promo code."
+        data_tests:
+          - not_null
+      - name: orders_using_this_promo
+        description: "Count of distinct non-cancelled orders by this user that used this promo code."
+        data_tests:
+          - not_null
+      - name: user_total_orders
+        description: "Total non-cancelled orders placed by this user across their history."
+        data_tests:
+          - not_null
+      - name: is_first_order_promo
+        description: "True when the user's first use of this promo code occurred on their very first order."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true, false]
+      - name: subsequent_orders_after_promo
+        description: "Number of non-cancelled orders placed by the user after their first use of this promo code."
+        data_tests:
+          - not_null
